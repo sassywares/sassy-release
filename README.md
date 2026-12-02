@@ -9,7 +9,8 @@ Shared release script and project-skill template for Sassywares repos.
 - `tests/run.sh`: self-contained harness; builds throwaway repos under a temp dir and never
   touches GitHub.
 
-Requires bash, git, and node (only for `package.json` projects).
+Requires bash, git, and node (for `package.json` projects, and for stamping a skill
+suite's provenance).
 
 ## Vendor it into a project
 
@@ -47,6 +48,14 @@ Requires bash, git, and node (only for `package.json` projects).
   ancestor of HEAD.
 - **Prereleases** (`1.0.0-beta.1`): tagged as-is when untagged, never auto-bumped; if
   already tagged and consumer files changed, it dies and asks for a hand bump.
+- **Skill provenance**: when the repo has a `skills/` directory, the release stamps every
+  file it ships with `generated_by: <skill>@<version>` — YAML frontmatter in Markdown, a
+  `#` (or `//` for JS) comment in scripts, inserted after a shebang — in its own commit
+  `chore: stamp skill provenance v<version>`, before the push, so the tag carries it. A
+  patch bump restamps only the skills that changed since the highest tag; a hand-written
+  version (minor, major, first release) restamps all of them. `skills/<skill>/assets/` is
+  never stamped: those files are rendered into a consumer's project. A skill therefore
+  keeps the version of the release that last changed it.
 - **Recovery**: every step is idempotent. After any failure (rejected push, tag push
   declined, failed commit hook) fix the cause and rerun. A failed bump commit restores the
   tree. Never force-pushes, never bypasses hooks or signing.

@@ -60,3 +60,21 @@ echo "== w nothing changed since tag"; cd $R; mk w v; run >/dev/null; run
 echo "== x default ignore: bin/release ignored, other bin/ files count"; cd $R; mk x v; run >/dev/null
 mkdir bin; echo r > bin/release; git add -A; git commit -qm vendored; run; tags
 echo tool > bin/tool; git add -A; git commit -qm tool; run; tags; cat VERSION
+echo "== y skill provenance: first release stamps every skill"
+cd $R; mk y v; mkdir -p skills/aa/references skills/aa/scripts skills/aa/assets skills/bb
+printf -- '---\nname: aa\n---\n\n# aa\n' > skills/aa/SKILL.md
+printf -- '---\nname: r\n---\n\n# r\n' > skills/aa/references/r.md
+printf '#!/usr/bin/env bash\necho hi\n' > skills/aa/scripts/s.sh
+printf '#!/usr/bin/env bash\necho hi\n' > skills/aa/scripts/plain
+printf -- '---\nname: t\n---\n\n# template (never stamped)\n' > skills/aa/assets/t.md
+printf '{"name":"x"}\n' > skills/aa/scripts/conf.json
+printf -- '---\nname: bb\n---\n\n# bb\n' > skills/bb/SKILL.md
+git add -A; git commit -qm skills; run >/dev/null; tags; git log --oneline | head -3
+stamps() { grep -rn "generated_by" skills | sed "s|^|  |" | sort; }; stamps
+echo "-- rerun is a no-op"; run; git log --oneline | head -2
+echo "== z skill provenance: a patch restamps only the skills that changed"
+echo change >> skills/aa/references/r.md; git commit -qam "aa change"; run >/dev/null; tags; git log --oneline | head -3; stamps
+echo "== z2 a hand-set version restamps every skill"
+echo 0.5.0 > VERSION; git commit -qam bump; run >/dev/null; tags; git log --oneline | head -3; stamps
+echo "== z3 no skills/ dir: nothing stamped, tree clean"
+cd $R; mk z3 v; run >/dev/null; echo z >> lib.txt; git commit -qam z; run >/dev/null; git status --porcelain; tags

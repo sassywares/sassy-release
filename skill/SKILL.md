@@ -34,6 +34,13 @@ plain `X.Y.Z` (a prerelease like `1.0.0-beta.1` is tagged as-is, never auto-bump
 never force-pushes. Minor and major bumps are hand-written in `package.json` / `VERSION`;
 the script then tags them. `package.json` needs node.
 
+When the repo has a `skills/` directory, a release also stamps `generated_by:
+<skill>@<version>` into the skills it ships (Markdown frontmatter; a `#` or `//` comment in
+scripts; never `skills/<skill>/assets/`, which is rendered into a consumer's project).
+That lands in its own commit, `chore: stamp skill provenance v<version>`, before the push.
+A patch bump stamps only the skills that changed since the highest tag; a hand-written
+version stamps all of them.
+
 `bin/release-ignore` lists non-consumer paths: root-anchored path prefixes and bash
 globs (`*` may cross `/`), `#` comments; `!` and `**` lines are errors. A custom file
 REPLACES the defaults (`AGENTS.md docs/ tests/ .sassywares/ .github/ .agents/ .claude/
